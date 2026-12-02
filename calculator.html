@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FastWay | Shipping Calculator</title>
+
+    <link rel="icon" type="image/svg+xml" href="img/logo-mark.svg">
+
+    <!-- CSS File -->
+
+    <link rel="stylesheet" href="css/style.css">
+
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+
+    <header>
+
+        <nav class="navbar">
+
+            <a href="index.html" class="logo-link"><svg class="logo-mark" viewBox="0 0 64 64" width="36" height="36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="fwg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d4f91"/><stop offset="1" stop-color="#0b2545"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#fwg)"/><rect x="9" y="21" width="9" height="4.5" rx="2.25" fill="#ffffff" opacity=".9"/><rect x="5" y="29.75" width="13" height="4.5" rx="2.25" fill="#ffffff"/><rect x="9" y="38.5" width="9" height="4.5" rx="2.25" fill="#ffffff" opacity=".9"/><path d="M23 16 L47 32 L23 48 L23 39 L34 32 L23 25 Z" fill="#ff8c42"/></svg><h2 class="logo">FAST<span>WAY</span></h2></a>
+
+            <button class="lang-btn" id="langBtn" onclick="toggleLang()">العربية</button>
+
+            <button class="menu-btn" id="menuBtn" onclick="toggleMenu()" aria-label="Menu">
+
+                <span></span><span></span><span></span>
+
+            </button>
+
+            <ul class="nav-links" id="navLinks">
+
+                <li><a href="index.html">Home</a></li>
+
+                <li><a href="calculator.html">Calculator</a></li>
+
+                <li><a href="rates.html">Rates</a></li>
+
+                <li><a href="tracking.html">Tracking</a></li>
+
+                <li><a href="about.html">About Us</a></li>
+
+                <li><a href="contact.html">Contact</a></li>
+
+                <li><a href="signup.html">Sign In</a></li>
+
+            </ul>
+
+        </nav>
+
+    </header>
+
+    <div class="split">
+
+    <!-- Shipping Calculator Section -->
+
+    <section id="calculator" class="calculator">
+
+        <h2>Smart Shipping Calculator</h2>
+
+        <p>Calculate your shipping cost easily.</p>
+
+        <form id="calculatorForm">
+
+            <label for="weight">Weight (KG)</label>
+
+            <input type="number" id="weight" min="0.1" step="0.1" required>
+
+            <label for="length">Length (CM)</label>
+
+            <input type="number" id="length" min="1" required>
+
+            <label for="width">Width (CM)</label>
+
+            <input type="number" id="width" min="1" required>
+
+            <label for="height">Height (CM)</label>
+
+            <input type="number" id="height" min="1" required>
+
+            <label for="destination">Destination</label>
+
+            <select id="destination">
+
+                <option value="local">Inside Governorate</option>
+
+                <option value="national">Outside Governorate</option>
+
+            </select>
+
+            <button type="submit">Calculate Price</button>
+
+        </form>
+
+        <div id="calculatorResult"></div>
+
+    </section>
+
+    <aside class="price-guide">
+
+        <h3>How we price</h3>
+
+        <dl>
+
+            <dt>Base price inside governorate</dt><dd>30 EGP</dd>
+
+            <dt>Base price other governorates</dt><dd>60 EGP</dd>
+
+            <dt>Every kilogram</dt><dd>+10 EGP</dd>
+
+            <dt>Big parcel (over 50,000 cm³)</dt><dd>+20 EGP</dd>
+
+        </dl>
+
+        <p>The price you see here is the price you pay.</p>
+
+        <a class="link on-dark" href="rates.html">See all rates</a>
+
+    </aside>
+
+    </div>
+
+    
+
+    <!-- Footer -->
+
+    <footer>
+
+        <p>Copyright &copy; 2026 FastWay Shipping</p>
+
+    </footer>
+
+    <!-- JavaScript File -->
+
+    <script src="js/script.js"></script>
+
+</body>
+
+</html>
