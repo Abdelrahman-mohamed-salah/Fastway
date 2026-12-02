@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FastWay | My Shipments</title>
+
+    <!-- CSS File -->
+
+    <link rel="stylesheet" href="css/style.css">
+
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+
+    <header>
+
+        <nav class="navbar">
+
+            <h2 class="logo">FASTWAY</h2>
+
+            <ul class="nav-links">
+
+                <li><a href="index.html">Home</a></li>
+
+                <li><a href="#" onclick="logout(); return false;">Logout</a></li>
+
+            </ul>
+
+        </nav>
+
+    </header>
+
+    <div class="topbar">
+
+        <h2 id="welcome"></h2>
+
+    </div>
+
+    <!-- New Shipment Form -->
+
+    <section>
+
+        <h2>Request a New Shipment</h2>
+
+        <form id="ship-form">
+
+            <label for="ship-from">From (pickup city)</label>
+
+            <input type="text" id="ship-from" required placeholder="e.g. Kafr El Dawar">
+
+            <label for="ship-to">To (delivery city)</label>
+
+            <input type="text" id="ship-to" required placeholder="e.g. Cairo">
+
+            <label for="ship-weight">Weight (KG)</label>
+
+            <input type="number" id="ship-weight" min="0.1" step="0.1" required placeholder="e.g. 2">
+
+            <label for="ship-dest">Destination</label>
+
+            <select id="ship-dest">
+
+                <option value="local">Inside Governorate</option>
+
+                <option value="national">Outside Governorate</option>
+
+            </select>
+
+            <label for="ship-type">Shipment Type</label>
+
+            <select id="ship-type">
+
+                <option>Parcel</option>
+
+                <option>Documents</option>
+
+                <option>Goods</option>
+
+                <option>Furniture</option>
+
+            </select>
+
+            <button type="submit">Submit Shipment</button>
+
+        </form>
+
+        <div id="ship-msg"></div>
+
+    </section>
+
+    <!-- My Shipments Table -->
+
+    <section>
+
+        <h2>My Shipments</h2>
+
+        <table>
+
+            <thead>
+
+                <tr><th>Tracking #</th><th>From</th><th>To</th><th>Type</th><th>Weight</th><th>Price</th><th>Status</th></tr>
+
+            </thead>
+
+            <tbody id="my-shipments"></tbody>
+
+        </table>
+
+    </section>
+
+    <!-- Footer -->
+
+    <footer>
+
+        <p>Copyright &copy; 2026 FastWay Shipping</p>
+
+    </footer>
+
+    <script src="js/script.js"></script>
+    <script>
+    var me = requireCustomer();
+
+    if (me) {
+      document.getElementById('welcome').textContent = 'Welcome, ' + me.name;
+      renderMine();
+
+      // تسجيل شحنة جديدة (بنحسب السعر بنفس طريقة الحاسبة، بأبعاد افتراضية)
+      document.getElementById('ship-form').addEventListener('submit', function(e){
+        e.preventDefault();
+        var w = parseFloat(document.getElementById('ship-weight').value);
+        var dest = document.getElementById('ship-dest').value;
+        var sh = {
+          id: newTrackingId(),
+          userId: me.id,
+          from: document.getElementById('ship-from').value.trim(),
+          to: document.getElementById('ship-to').value.trim(),
+          weight: w,
+          type: document.getElementById('ship-type').value,
+          price: calcPrice(w, 30, 20, 15, dest),
+          status: STATUSES[0]
+        };
+        var all = getShipments();
+        all.push(sh);
+        saveShipments(all);
+
+        var msg = document.getElementById('ship-msg');
+        msg.className = 'msg ok';
+        msg.innerHTML = 'Shipment submitted! Your tracking number: <b>' + sh.id + '</b> (save it to track your shipment)';
+        this.reset();
+        renderMine();
+      });
+    }
+
+    // عرض شحنات العميل في الجدول
+    function renderMine(){
+      var all = getShipments();
+      var rows = '';
+      for (var i = 0; i < all.length; i++) {
+        if (all[i].userId === me.id) {
+          rows += '<tr><td>' + esc(all[i].id) + '</td><td>' + esc(all[i].from) + '</td><td>' + esc(all[i].to) +
+            '</td><td>' + esc(all[i].type) + '</td><td>' + esc(all[i].weight) + '</td><td>' + esc(all[i].price) +
+            ' EGP</td><td><span class="status">' + esc(all[i].status) + '</span></td></tr>';
+        }
+      }
+      if (!rows) rows = '<tr><td colspan="7">No shipments yet. Create your first one above.</td></tr>';
+      document.getElementById('my-shipments').innerHTML = rows;
+    }
+    </script>
+
+</body>
+
+</html>

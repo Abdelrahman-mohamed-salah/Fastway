@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FastWay | Admin Dashboard</title>
+
+    <!-- CSS File -->
+
+    <link rel="stylesheet" href="css/style.css">
+
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+
+    <header>
+
+        <nav class="navbar">
+
+            <h2 class="logo">FASTWAY ADMIN</h2>
+
+            <ul class="nav-links">
+
+                <li><a href="index.html">Home</a></li>
+
+                <li><a href="#" onclick="logout(); return false;">Logout</a></li>
+
+            </ul>
+
+        </nav>
+
+    </header>
+
+    <!-- Stats -->
+
+    <section>
+
+        <h2>Quick Stats</h2>
+
+        <div class="services-container">
+
+            <div class="service-card"><h3 id="stat-users">0</h3><p>Registered Users</p></div>
+
+            <div class="service-card"><h3 id="stat-shipments">0</h3><p>Shipments</p></div>
+
+            <div class="service-card"><h3 id="stat-pending">0</h3><p>Pending</p></div>
+
+        </div>
+
+    </section>
+
+    <!-- All Shipments -->
+
+    <section>
+
+        <h2>All Shipments</h2>
+
+        <table>
+
+            <thead>
+
+                <tr><th>Tracking #</th><th>Customer</th><th>From</th><th>To</th><th>Type</th><th>Price</th><th>Status</th></tr>
+
+            </thead>
+
+            <tbody id="all-shipments"></tbody>
+
+        </table>
+
+    </section>
+
+    <!-- All Users -->
+
+    <section>
+
+        <h2>Users</h2>
+
+        <table>
+
+            <thead>
+
+                <tr><th>Name</th><th>Email</th><th>Role</th></tr>
+
+            </thead>
+
+            <tbody id="all-users"></tbody>
+
+        </table>
+
+    </section>
+
+    <!-- Footer -->
+
+    <footer>
+
+        <p>Copyright &copy; 2026 FastWay Shipping</p>
+
+    </footer>
+
+    <script src="js/script.js"></script>
+    <script>
+    var me = requireAdmin();
+
+    if (me) { renderAll(); }
+
+    function renderAll(){
+      var users = getUsers();
+      var ships = getShipments();
+
+      // الإحصائيات
+      document.getElementById('stat-users').textContent = users.length;
+      document.getElementById('stat-shipments').textContent = ships.length;
+      var pending = 0;
+      for (var i = 0; i < ships.length; i++) { if (ships[i].status === STATUSES[0]) pending++; }
+      document.getElementById('stat-pending').textContent = pending;
+
+      // جدول الشحنات مع اختيار الحالة
+      var rows = '';
+      for (var j = 0; j < ships.length; j++) {
+        var owner = '';
+        for (var k = 0; k < users.length; k++) { if (users[k].id === ships[j].userId) owner = users[k].name; }
+        var opts = '';
+        for (var m = 0; m < STATUSES.length; m++) {
+          opts += '<option' + (STATUSES[m] === ships[j].status ? ' selected' : '') + '>' + STATUSES[m] + '</option>';
+        }
+        rows += '<tr><td>' + esc(ships[j].id) + '</td><td>' + esc(owner) + '</td><td>' + esc(ships[j].from) +
+          '</td><td>' + esc(ships[j].to) + '</td><td>' + esc(ships[j].type) + '</td><td>' + esc(ships[j].price) +
+          ' EGP</td><td><select onchange="changeStatus(\'' + ships[j].id + '\', this.value)">' + opts + '</select></td></tr>';
+      }
+      if (!rows) rows = '<tr><td colspan="7">No shipments yet.</td></tr>';
+      document.getElementById('all-shipments').innerHTML = rows;
+
+      // جدول المستخدمين
+      var urows = '';
+      for (var u = 0; u < users.length; u++) {
+        urows += '<tr><td>' + esc(users[u].name) + '</td><td>' + esc(users[u].email) +
+          '</td><td>' + (users[u].role === 'admin' ? 'Admin' : 'Customer') + '</td></tr>';
+      }
+      document.getElementById('all-users').innerHTML = urows;
+    }
+
+    // تغيير حالة شحنة
+    function changeStatus(id, newStatus){
+      var all = getShipments();
+      for (var i = 0; i < all.length; i++) {
+        if (all[i].id === id) { all[i].status = newStatus; }
+      }
+      saveShipments(all);
+      renderAll();
+    }
+    </script>
+
+</body>
+
+</html>

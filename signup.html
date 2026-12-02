@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FastWay | Sign Up / Login</title>
+
+    <!-- CSS File -->
+
+    <link rel="stylesheet" href="css/style.css">
+
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+
+    <header>
+
+        <nav class="navbar">
+
+            <h2 class="logo">FASTWAY</h2>
+
+            <ul class="nav-links">
+
+                <li><a href="index.html">Home</a></li>
+
+            </ul>
+
+        </nav>
+
+    </header>
+
+    <!-- Auth Section -->
+
+    <section style="max-width:450px">
+
+        <div class="tabs">
+
+            <button id="tab-login" class="tab active" onclick="showTab('login')">Login</button>
+
+            <button id="tab-register" class="tab" onclick="showTab('register')">Create Account</button>
+
+        </div>
+
+        <!-- Login Form -->
+
+        <div id="login-box">
+
+            <form id="login-form">
+
+                <label for="login-email">Email</label>
+
+                <input type="email" id="login-email" required placeholder="example@mail.com">
+
+                <label for="login-pass">Password</label>
+
+                <input type="password" id="login-pass" required>
+
+                <button type="submit">Login</button>
+
+            </form>
+
+            <div id="login-msg"></div>
+
+            <p class="hint">Demo admin account: admin@fastway.com / admin123</p>
+
+        </div>
+
+        <!-- Register Form -->
+
+        <div id="register-box" style="display:none">
+
+            <form id="register-form">
+
+                <label for="reg-name">Full Name</label>
+
+                <input type="text" id="reg-name" required placeholder="Your full name">
+
+                <label for="reg-email">Email</label>
+
+                <input type="email" id="reg-email" required placeholder="example@mail.com">
+
+                <label for="reg-pass">Password</label>
+
+                <input type="password" id="reg-pass" required placeholder="At least 6 characters">
+
+                <button type="submit">Create Account</button>
+
+            </form>
+
+            <div id="reg-msg"></div>
+
+        </div>
+
+    </section>
+
+    <!-- Footer -->
+
+    <footer>
+
+        <p>Copyright &copy; 2026 FastWay Shipping</p>
+
+    </footer>
+
+    <script src="js/script.js"></script>
+    <script>
+    // لو المستخدم داخل قبل كده، نوديه لصفحته على طول
+    var s = getSession();
+    if (s) { location.href = (s.role === 'admin') ? 'admin.html' : 'customer.html'; }
+
+    // التبديل بين تسجيل الدخول وإنشاء حساب
+    function showTab(name){
+      document.getElementById('login-box').style.display = (name === 'login') ? 'block' : 'none';
+      document.getElementById('register-box').style.display = (name === 'register') ? 'block' : 'none';
+      document.getElementById('tab-login').className = (name === 'login') ? 'tab active' : 'tab';
+      document.getElementById('tab-register').className = (name === 'register') ? 'tab active' : 'tab';
+    }
+
+    // إنشاء حساب جديد
+    document.getElementById('register-form').addEventListener('submit', function(e){
+      e.preventDefault();
+      var name = document.getElementById('reg-name').value.trim();
+      var email = document.getElementById('reg-email').value.trim().toLowerCase();
+      var pass = document.getElementById('reg-pass').value;
+      var msg = document.getElementById('reg-msg');
+
+      if (pass.length < 6) {
+        msg.className = 'msg err';
+        msg.textContent = 'Password must be at least 6 characters.';
+        return;
+      }
+      var users = getUsers();
+      for (var i = 0; i < users.length; i++) {
+        if (users[i].email === email) {
+          msg.className = 'msg err';
+          msg.textContent = 'This email is already registered. Try logging in.';
+          return;
+        }
+      }
+      var user = { id: Date.now(), name: name, email: email, pass: pass, role: 'customer' };
+      users.push(user);
+      saveUsers(users);
+      setSession(user);
+      location.href = 'customer.html';
+    });
+
+    // تسجيل الدخول
+    document.getElementById('login-form').addEventListener('submit', function(e){
+      e.preventDefault();
+      var email = document.getElementById('login-email').value.trim().toLowerCase();
+      var pass = document.getElementById('login-pass').value;
+      var msg = document.getElementById('login-msg');
+      var users = getUsers();
+      for (var i = 0; i < users.length; i++) {
+        if (users[i].email === email && users[i].pass === pass) {
+          setSession(users[i]);
+          location.href = (users[i].role === 'admin') ? 'admin.html' : 'customer.html';
+          return;
+        }
+      }
+      msg.className = 'msg err';
+      msg.textContent = 'Wrong email or password.';
+    });
+    </script>
+
+</body>
+
+</html>
