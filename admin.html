@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FastWay | Admin Dashboard</title>
+
+    <link rel="icon" type="image/svg+xml" href="img/logo-mark.svg">
+
+    <!-- CSS File -->
+
+    <link rel="stylesheet" href="css/style.css">
+
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+
+    <header>
+
+        <nav class="navbar">
+
+            <a href="index.html" class="logo-link"><svg class="logo-mark" viewBox="0 0 64 64" width="36" height="36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="fwg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d4f91"/><stop offset="1" stop-color="#0b2545"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#fwg)"/><rect x="9" y="21" width="9" height="4.5" rx="2.25" fill="#ffffff" opacity=".9"/><rect x="5" y="29.75" width="13" height="4.5" rx="2.25" fill="#ffffff"/><rect x="9" y="38.5" width="9" height="4.5" rx="2.25" fill="#ffffff" opacity=".9"/><path d="M23 16 L47 32 L23 48 L23 39 L34 32 L23 25 Z" fill="#ff8c42"/></svg><h2 class="logo">FAST<span>WAY</span> ADMIN</h2></a>
+
+            <button class="lang-btn" id="langBtn" onclick="toggleLang()">العربية</button>
+
+            <button class="menu-btn" id="menuBtn" onclick="toggleMenu()" aria-label="Menu">
+
+                <span></span><span></span><span></span>
+
+            </button>
+
+            <ul class="nav-links" id="navLinks">
+
+                <li><a href="index.html">Home</a></li>
+
+                <li><a href="calculator.html">Calculator</a></li>
+
+                <li><a href="rates.html">Rates</a></li>
+
+                <li><a href="tracking.html">Tracking</a></li>
+
+                <li><a href="#" onclick="logout(); return false;">Logout</a></li>
+
+            </ul>
+
+        </nav>
+
+    </header>
+
+    <!-- Stats -->
+
+    <section>
+
+        <h2>Quick Stats</h2>
+
+        <div class="stat-row">
+
+            <div class="stat"><b id="stat-users">0</b><span>Registered Users</span></div>
+
+            <div class="stat"><b id="stat-shipments">0</b><span>Shipments</span></div>
+
+            <div class="stat"><b id="stat-pending">0</b><span>Pending</span></div>
+
+        </div>
+
+    </section>
+
+    <!-- All Shipments -->
+
+    <section>
+
+        <h2>All Shipments</h2>
+
+        <div class="table-wrap">
+
+        <table>
+
+            <thead>
+
+                <tr><th>Tracking #</th><th>Customer</th><th>From</th><th>To</th><th>Type</th><th>Price</th><th>Status</th><th>Courier</th><th>Waybill</th></tr>
+
+            </thead>
+
+            <tbody id="all-shipments"></tbody>
+
+        </table>
+
+        </div>
+
+    </section>
+
+    <!-- All Users -->
+
+    <section>
+
+        <h2>Users</h2>
+
+        <div class="table-wrap">
+
+        <table>
+
+            <thead>
+
+                <tr><th>Name</th><th>Email</th><th>Role</th></tr>
+
+            </thead>
+
+            <tbody id="all-users"></tbody>
+
+        </table>
+
+        </div>
+
+    </section>
+
+    <!-- Messages -->
+
+    <section>
+
+        <h2>Messages</h2>
+
+        <div class="table-wrap">
+
+        <table>
+
+            <thead>
+
+                <tr><th>Name</th><th>Email</th><th>Message</th><th>Date</th></tr>
+
+            </thead>
+
+            <tbody id="all-messages"></tbody>
+
+        </table>
+
+        </div>
+
+    </section>
+
+    
+
+    <!-- Footer -->
+
+    <footer>
+
+        <p>Copyright &copy; 2026 FastWay Shipping</p>
+
+    </footer>
+
+    <!-- JavaScript File -->
+
+    <script src="js/script.js"></script>
+
+    <script>
+    var me = requireAdmin();
+
+    if (me) { renderAll(); }
+
+    function renderAll(){
+      var users = getUsers();
+      var ships = getShipments();
+
+      // الإحصائيات
+      document.getElementById('stat-users').textContent = users.length;
+      document.getElementById('stat-shipments').textContent = ships.length;
+      var pending = 0;
+      for (var i = 0; i < ships.length; i++) { if (ships[i].status === STATUSES[0]) pending++; }
+      document.getElementById('stat-pending').textContent = pending;
+
+      // جدول الشحنات: تغيير الحالة + تعيين مندوب
+      var rows = '';
+      for (var j = 0; j < ships.length; j++) {
+        var owner = '';
+        for (var k = 0; k < users.length; k++) { if (users[k].id === ships[j].userId) owner = users[k].name; }
+        var opts = '';
+        for (var m = 0; m < STATUSES.length; m++) {
+          opts += '<option value="' + STATUSES[m] + '"' + (STATUSES[m] === ships[j].status ? ' selected' : '') + '>' + STATUSES[m] + '</option>';
+        }
+        var copts = '<option value="">Unassigned</option>';
+        for (var c = 0; c < users.length; c++) {
+          if (users[c].role === 'courier') {
+            copts += '<option value="' + users[c].id + '"' + (users[c].id === ships[j].courierId ? ' selected' : '') + '>' + esc(users[c].name) + '</option>';
+          }
+        }
+        rows += '<tr><td>' + esc(ships[j].id) + '</td><td>' + esc(owner) + '</td><td>' + esc(ships[j].from) +
+          '</td><td>' + esc(ships[j].to) + '</td><td>' + esc(ships[j].type) + '</td><td>' + esc(ships[j].price) +
+          ' EGP</td><td><select onchange="changeStatus(\'' + ships[j].id + '\', this.value)">' + opts + '</select></td>' +
+          '<td><select onchange="assignCourier(\'' + ships[j].id + '\', this.value)">' + copts + '</select></td>' +
+          '<td><a class="link" href="waybill.html?id=' + encodeURIComponent(ships[j].id) + '" target="_blank">Print</a></td></tr>';
+      }
+      if (!rows) rows = '<tr><td colspan="9">No shipments yet.</td></tr>';
+      document.getElementById('all-shipments').innerHTML = rows;
+
+      // جدول المستخدمين
+      var urows = '';
+      for (var u = 0; u < users.length; u++) {
+        var roleName = users[u].role === 'admin' ? 'Admin' : (users[u].role === 'courier' ? 'Courier' : 'Customer');
+        urows += '<tr><td>' + esc(users[u].name) + '</td><td>' + esc(users[u].email) + '</td><td>' + roleName + '</td></tr>';
+      }
+      document.getElementById('all-users').innerHTML = urows;
+
+      // الرسايل اللي جت من صفحة Contact
+      var msgs = dbRead('fw_messages', []);
+      var mrows = '';
+      for (var n = 0; n < msgs.length; n++) {
+        mrows += '<tr><td>' + esc(msgs[n].name) + '</td><td>' + esc(msgs[n].email) + '</td><td>' + esc(msgs[n].text) + '</td><td>' + esc(msgs[n].date) + '</td></tr>';
+      }
+      if (!mrows) mrows = '<tr><td colspan="4">No messages yet.</td></tr>';
+      document.getElementById('all-messages').innerHTML = mrows;
+    }
+
+    // تغيير حالة شحنة
+    function changeStatus(id, newStatus){
+      var all = getShipments();
+      for (var i = 0; i < all.length; i++) {
+        if (all[i].id === id) { all[i].status = newStatus; }
+      }
+      saveShipments(all);
+      renderAll();
+    }
+
+    // تعيين مندوب لشحنة
+    function assignCourier(id, courierId){
+      var all = getShipments();
+      for (var i = 0; i < all.length; i++) {
+        if (all[i].id === id) { all[i].courierId = courierId ? parseInt(courierId, 10) : null; }
+      }
+      saveShipments(all);
+      renderAll();
+    }
+    </script>
+
+</body>
+
+</html>
